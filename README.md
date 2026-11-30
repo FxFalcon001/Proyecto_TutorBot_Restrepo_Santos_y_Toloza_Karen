@@ -1,69 +1,155 @@
 # Proyecto_TutorBot_Restrepo_Santos_y_Toloza_Karen
-TutorBot es una solución automatizada desarrollada en n8n que conecta a estudiantes con tutores mediante un motor de asignación inteligente.
 
+## TutorBot: Sistema de Asesorías Académicas (n8n + Telegram + Google Sheets)
 
+TutorBot es una solución automatizada desarrollada en n8n que conecta a estudiantes con tutores mediante un motor de asignación. El estudiante interactúa solo desde Telegram: solicita, consulta y cancela asesorías, y el sistema busca un tutor activo de la materia con horario libre, evitando cruces de agenda y dobles reservas. Todo queda registrado en Google Sheets, lo que da trazabilidad completa.
 
-TutorBot — Sistema Automatizado de Gestión de Tutorías (n8n + Telegram + Google Sheets)
+## Arquitectura
 
-Solución de automatización desarrollada en n8n conectada a Telegram (interfaz de usuario) y Google Sheets (TutorBot_DB) para gestionar de forma autónoma la consulta y cancelación de tutorías académicas.
+- **Interfaz de usuario:** bot de Telegram. Recibe los mensajes del estudiante y responde con menús, propuestas y confirmaciones.
+- **Lógica y automatización:** flujos en n8n con nodos de control (If, Switch), procesamiento en JavaScript (Code) y mensajería (Telegram).
+- **Base de datos:** libro de Google Sheets `TutorBot_DB`.
 
-Arquitectura del Sistema
+Camino de cada mensaje: estudiante en Telegram, n8n, Google Sheets, n8n, respuesta en Telegram.
 
-Interfaz de usuario: Bot de Telegram que recibe comandos y mensajes de los estudiantes y envía respuestas de confirmación o aviso.
+n8n no recuerda nada entre mensajes: cada mensaje dispara una ejecución nueva. Por eso la hoja `SESSIONS` guarda en qué punto de la conversación va cada usuario, y el flujo decide qué hacer según ese estado.
 
-Lógica y automatización: Flujos de trabajo construidos en n8n con nodos de control condicional (If), procesamiento de datos en JavaScript (Code) y mensajería.
+## Modelo de datos (TutorBot_DB)
 
-Base de datos: Libro de Google Sheets (TutorBot_DB) con las hojas TUTORES, DISPONIBILIDAD, TUTORIAS y SESSIONS.
+| Hoja | Columnas | Uso |
+|---|---|---|
+| TUTORES | id_tutor, nombre, especialidad_materias, estado | Tutores y si están activos |
+| DISPONIBILIDAD | id_dispo, id_tutor, dia_semana, hora_inicio, hora_fin, estado | Horarios por tutor (Libre / Ocupado) |
+| TUTORIAS | id_tutoria, id_estudiante, id_tutor, materia, fecha, hora, estado | Registro de cada tutoría |
+| SESSIONS | telegram_user, pantalla_actual, paso_actual, datos_parciales | Estado de la conversación de cada usuario |
 
-Flujos Implementados y Validados
+Acceso al Google Sheets: [REVISAR: pegar aquí el enlace y confirmar que el profesor tiene acceso]
 
-1. TutorBot - Consultar
+## Flujos implementados
 
-Permite a los estudiantes consultar sus tutorías registradas directamente desde Telegram:
+### 1. Solicitar Tutoría (flujo guiado tipo wizard)
 
-Telegram Trigger: escucha los mensajes entrantes del usuario.
+Archivo: `tutorbot_workflow.json`
 
-If: filtra y valida si el mensaje corresponde al comando de consulta.
+El flujo busca la sesión del usuario en `SESSIONS` (si no existe, la crea y da la bienvenida) y un nodo Switch decide qué hacer según `pantalla_actual/paso_actual`:
 
-Get row(s) in sheet: consulta los registros de tutorías en Google Sheets.
+| Estado de la sesión | Qué espera el bot | Qué hace |
+|---|---|---|
+| MENU / INICIO | "1" | Muestra las materias y pasa a SOLICITAR / MATERIA |
+| SOLICITAR / MATERIA | Un número del 1 al 5 | Guarda la materia en `datos_parciales`, pide la fecha y pasa a SOLICITAR / FECHA |
+| SOLICITAR / FECHA | Fecha AAAA-MM-DD | Valida el formato, calcula el día de la semana, busca tutor y propone horario; pasa a SOLICITAR / CONFIRMAR |
+| SOLICITAR / CONFIRMAR | SI o NO | Con SI: registra la tutoría como "Asignada", marca el horario como "Ocupado" y reinicia la sesión. Con NO: cancela la solicitud y reinicia la sesión [REVISAR: confirmar que la rama NO está construida] |
 
-Code in JavaScript: procesa y formatea la información de las tutorías encontradas para construir una respuesta clara.
+Cualquier estado que no coincida cae en una salida de reserva que reinicia la sesión, para que el bot nunca se quede sin responder.
 
-Send a text message: envía el resultado de la consulta al chat del usuario en Telegram.
+Reglas del motor de asignación (nodo Code "Buscar tutor"):
 
-2. TutorBot - Cancelar
+- Solo considera tutores con estado **Activo** que tengan la materia pedida en `especialidad_materias`.
+- Solo ofrece horarios del **día de la semana** de la fecha pedida con estado **Libre**.
+- Normaliza mayúsculas, minúsculas y tildes al comparar, para que `Miércoles`, `miercoles` y `MIERCOLES` coincidan.
+- Al confirmar, el horario pasa a **Ocupado**, así otro estudiante ya no lo ve disponible (evita la doble reserva).
 
-Permite validar y procesar la cancelación de una tutoría activa desde Telegram:
+### 2. TutorBot - Consultar
 
-Telegram Trigger: recibe el mensaje y el código/identificador de la tutoría a cancelar.
+Archivo: `workflows/TutorBot_Consultar.json`
 
-If: verifica que el mensaje corresponda a la acción de cancelar.
+Permite al estudiante consultar sus tutorías registradas desde Telegram:
 
-Code in JavaScript: extrae y normaliza los datos del comando (chat_id, código de tutoría, etc.).
+- **Telegram Trigger:** escucha los mensajes entrantes.
+- **If:** valida si el mensaje corresponde al comando de consulta.
+- **Get row(s) in sheet:** lee los registros de tutorías.
+- **Code in JavaScript:** formatea la información para una respuesta clara.
+- **Send a text message:** envía el resultado al chat del usuario.
 
-Get row(s) in sheet: obtiene las filas correspondientes desde Google Sheets.
+### 3. TutorBot - Cancelar
 
-Code in JavaScript1 validar: verifica si existe una tutoría activa asociada al usuario y al código indicado, calcula la información relevante (dia_semana, fecha, hora, materia, etc.) y define la acción a ejecutar (cancelar o mensaje).
+Archivo: `workflows/TutorBot_Cancelar.json`
 
-3. If1 cancelar: evalúa si la cancelación procede:
+Permite validar y procesar la cancelación de una tutoría activa:
 
-Rama true: actualiza el estado de la fila en Google Sheets (Update row in sheet) y notifica al usuario por Telegram (Send a text message1).
+- **Telegram Trigger:** recibe el mensaje y el código de la tutoría a cancelar.
+- **If:** verifica que el mensaje corresponda a la acción de cancelar.
+- **Code in JavaScript:** extrae y normaliza los datos (chat_id, código de tutoría).
+- **Get row(s) in sheet:** obtiene las filas desde Google Sheets.
+- **Code in JavaScript1 (validar):** verifica que exista una tutoría activa del usuario con ese código y define la acción.
+- **If1 cancelar:**
+  - Rama true: actualiza el estado de la fila en Google Sheets y avisa al usuario por Telegram.
+  - Rama false: informa por Telegram que no se encontró una tutoría activa válida.
 
-Rama false: envía un mensaje informativo por Telegram (Send a text message) indicando que no se encontró una tutoría activa válida o que no aplica la cancelación.
+### Nota sobre los tres flujos y el bot
 
-Depuración y Mejoras Realizadas
+Telegram permite un solo webhook activo por bot. Los tres flujos se validaron por separado. Para usarlos al tiempo con un único bot, hay que unirlos en el menú principal (opciones 2 y 3) o usar bots distintos. [REVISAR: indicar cómo se probaron y presentan]
 
-Corrección de referencias de nodos (Referenced node doesn't exist): se ajustaron las expresiones dentro de los nodos de código para apuntar a los nombres reales de los nodos en el lienzo (por ejemplo, Code in JavaScript), evitando fallos por nombres desactualizados o inexistentes.
+## Cómo ejecutarlo
 
-Validación de bifurcaciones (If): se verificó el enrutamiento de las ramas true y false para que el flujo responda adecuadamente tanto en casos exitosos como cuando no hay coincidencias.
+Requisitos: n8n instalado en local (Node.js), cuenta de Telegram, cuenta de Google y `cloudflared` (túnel).
 
-Pruebas de ejecución: se probaron ambos flujos en n8n verificando el paso de ítems entre nodos, la lectura/actualización en Google Sheets y el envío de mensajes por Telegram.
+1. **Crear el bot:** en Telegram, hablar con @BotFather, usar `/newbot` y guardar el token. El token no se sube al repositorio.
+2. **Importar el flujo:** en n8n, menú del workflow, **Import**, y elegir `tutorbot_workflow.json`.
+3. **Credencial de Telegram:** en n8n, crear una credencial *Telegram API* con el token del bot.
+4. **Credencial de Google Sheets:** crear un proyecto en Google Cloud, activar Google Sheets API y Google Drive API, crear un cliente OAuth de tipo aplicación web con la URL de redirección que muestra n8n, y conectar la cuenta (agregándola como usuario de prueba).
+5. **Base de datos:** abrir la copia compartida de `TutorBot_DB` y, en cada nodo de Google Sheets, seleccionar el documento y la hoja correspondientes.
+6. **Túnel público:** Telegram necesita una URL HTTPS pública para enviar los mensajes a n8n local. Ejecutar `cloudflared tunnel --url http://localhost:5678` y copiar la URL que entrega.
+7. **Iniciar n8n con esa URL:** definir la variable `WEBHOOK_URL` con la URL del túnel y arrancar n8n (por ejemplo, `npx n8n`).
+8. **Publicar el workflow** y escribirle `hola` al bot en Telegram.
 
-Estructura del Repositorio
+Notas: la URL gratuita del túnel cambia cada vez que se reinicia, y entonces hay que repetir los pasos 6 y 7 y volver a publicar el workflow.
 
+## Estructura del repositorio
+
+```
 ├── README.md
+├── tutorbot_workflow.json        (flujo principal: Solicitar Tutoría)
 ├── workflows/
 │   ├── TutorBot_Consultar.json
 │   └── TutorBot_Cancelar.json
 └── docs/
     └── capturas/
+```
+
+[REVISAR: comparar con las carpetas y archivos reales tras hacer git pull]
+
+## Capturas del flujo
+
+[REVISAR: agregar las imágenes en docs/capturas/ y enlazarlas aquí]
+
+- Conversación completa en Telegram: menú, materia, fecha, propuesta de tutor y confirmación con código.
+- Flujo de Solicitar Tutoría en el lienzo de n8n.
+- Hoja `TUTORIAS` con una tutoría registrada como "Asignada".
+- Hoja `DISPONIBILIDAD` con el horario marcado como "Ocupado".
+- Hoja `SESSIONS` con el estado de un usuario.
+
+## Depuración y mejoras realizadas
+
+- **Referencias a nodos inexistentes ("Referenced node doesn't exist"):** se ajustaron las expresiones de los nodos Code para usar los nombres reales de los nodos en el lienzo.
+- **Validación de bifurcaciones (If):** se verificó el enrutamiento de las ramas true y false.
+- **Bucle en el flujo:** una conexión de retorno hacia el Switch hacía que el flujo se ejecutara decenas de veces y superara el límite de escrituras de Google Sheets. Se eliminó la conexión.
+- **Búsqueda de sesión:** se activó "Always Output Data" para que los usuarios nuevos (sin fila en SESSIONS) no detengan el flujo, y se limitó a la primera fila coincidente.
+- **Estado inesperado de la sesión:** la salida de reserva del Switch reinicia la sesión en vez de dejar al usuario sin respuesta.
+- **Datos heterogéneos:** la búsqueda normaliza tildes y mayúsculas, porque los días y estados en las hojas no estaban escritos de forma uniforme.
+- **Límites de Google Sheets:** los nodos de lectura usan "Execute Once" para no repetir la lectura por cada elemento.
+- **Pruebas de ejecución:** se verificó el paso de ítems entre nodos, la lectura y escritura en Google Sheets y el envío de mensajes por Telegram, incluyendo el caso de un tutor inactivo con horario libre, que el bot no ofrece.
+
+## Uso de inteligencia artificial
+
+Se usó Claude (Anthropic) como asistente de aprendizaje y revisión:
+
+- Explicaciones paso a paso de la arquitectura de n8n, Telegram y Google Sheets.
+- Guía para configurar las credenciales de Telegram y de Google (OAuth) y el túnel con cloudflared.
+- Fragmentos de código JavaScript para los nodos Code (validar la fecha, buscar tutor, procesar la confirmación), que Sergio adaptó, probó y depuró en n8n.
+- Ayuda para interpretar mensajes de error y revisar la configuración de los nodos.
+
+Los flujos fueron construidos, conectados y probados por los integrantes en su propio n8n.
+
+[REVISAR: Karen, ajusta o agrega aquí cómo usaste IA en tus flujos. Esta sección debe describir lo que realmente pasó.]
+
+## Estado y pendientes
+
+Implementado: solicitud de tutoría de punta a punta, consulta y cancelación, control de estados, validación de disponibilidad y trazabilidad en Google Sheets.
+
+Pendiente: notificación al tutor (la hoja TUTORES aún no guarda su usuario de Telegram), recordatorios automáticos de las citas y reporte automático para la coordinación. [REVISAR: ajustar según lo que quede terminado]
+
+## Integrantes
+
+- Sergio Restrepo Santos
+- Karen Toloza
