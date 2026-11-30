@@ -333,6 +333,29 @@
                 ],
                 "combinator": "and"
               }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "3a35c275-7da1-4382-a7cc-b5eeb720b3d1",
+                    "leftValue": "={{ $json.pantalla_actual + '/' + $json.paso_actual }}",
+                    "rightValue": "SOLICITAR/CONFIRMAR",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
             }
           ]
         },
@@ -571,7 +594,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "telegram_user": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
-            "paso_actual": "MATERIA",
+            "paso_actual": "FECHA",
             "datos_parciales": "={{ JSON.stringify({ materia: $json.materia }) }}",
             "pantalla_actual": "SOLICITAR"
           },
@@ -701,8 +724,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1024,
-        240
+        1088,
+        544
       ],
       "id": "a473d3c3-feae-4f83-bd79-14dd6296c6e3",
       "name": "Send a text message5",
@@ -1136,6 +1159,578 @@
           "name": "Google Sheets account"
         }
       }
+    },
+    {
+      "parameters": {
+        "jsCode": "const texto = ($('Telegram Trigger').first().json.message.text || '').trim().toLowerCase()\n  .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\nconst sesion = $('Get row(s) in sheet1').first().json;\nconst d = JSON.parse(sesion.datos_parciales || '{}');\nconst respuesta = texto === 'si' ? 'SI' : texto === 'no' ? 'NO' : 'OTRO';\nreturn [{ json: {\n  respuesta,\n  id_tutoria: 'TUT-' + Date.now().toString().slice(-6),\n  id_estudiante: $('Telegram Trigger').first().json.message.chat.id,\n  ...d\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        928,
+        144
+      ],
+      "id": "05b0b1ee-4e22-45c6-b80a-c1ec0a14f796",
+      "name": "Procesar confirmación"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.respuesta }}",
+                    "rightValue": "SI",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "77b40894-1620-4ce2-a40b-972a826f65e5"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "8ac15e9d-850d-4b40-bff9-49a9ff91a694",
+                    "leftValue": "={{ $json.respuesta }}",
+                    "rightValue": "NO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1104,
+        304
+      ],
+      "id": "8417e0c3-41ea-4cec-8262-351cbf402c8c",
+      "name": "Respuesta"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "Responde SI para confirmar o NO para cancelar.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1344,
+        560
+      ],
+      "id": "892135d1-e9ea-4090-b2ca-9a751f33d7f6",
+      "name": "Send a text message9",
+      "webhookId": "59d700e2-154b-4a9b-b905-68e37443996d",
+      "credentials": {
+        "telegramApi": {
+          "id": "tSPoYp4aAS45lEAN",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1153101375,
+          "mode": "list",
+          "cachedResultName": "TUTORIAS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE/edit#gid=1153101375"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "estado": "Asignada",
+            "id_tutoria": "={{ $('Procesar confirmación').first().json.id_tutoria }}",
+            "id_estudiante": "={{ $('Procesar confirmación').first().json.id_estudiante }}",
+            "id_tutor": "={{ $('Procesar confirmación').first().json.id_tutor }}",
+            "materia": "={{ $('Procesar confirmación').first().json.materia }}",
+            "fecha": "={{ $('Procesar confirmación').first().json.fecha }}",
+            "hora": "={{ $('Procesar confirmación').first().json.hora_inicio }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "id_tutoria",
+              "displayName": "id_tutoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "id_estudiante",
+              "displayName": "id_estudiante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "id_tutor",
+              "displayName": "id_tutor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "materia",
+              "displayName": "materia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hora",
+              "displayName": "hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1424,
+        288
+      ],
+      "id": "af09f52c-fcd2-475b-951f-5884560c60a1",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QRyfVCDDWV0uzSVb",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 162774348,
+          "mode": "list",
+          "cachedResultName": "DISPONIBILIDAD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE/edit#gid=162774348"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "estado": "Ocupado",
+            "id_dispo": "={{ $('Procesar confirmación').first().json.id_dispo }}"
+          },
+          "matchingColumns": [
+            "id_dispo"
+          ],
+          "schema": [
+            {
+              "id": "id_dispo",
+              "displayName": "id_dispo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "id_tutor",
+              "displayName": "id_tutor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "dia_semana",
+              "displayName": "dia_semana",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hora_inicio",
+              "displayName": "hora_inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hora_fin",
+              "displayName": "hora_fin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1648,
+        288
+      ],
+      "id": "638cf530-a25d-4422-9879-95ccbebad086",
+      "name": "Update row in sheet4",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QRyfVCDDWV0uzSVb",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1126927733,
+          "mode": "list",
+          "cachedResultName": "SESSIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE/edit#gid=1126927733"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "datos_parciales": "{}",
+            "paso_actual": "INICIO",
+            "pantalla_actual": "MENU",
+            "telegram_user": "={{ $('Telegram Trigger').item.json.message.chat.id }}"
+          },
+          "matchingColumns": [
+            "telegram_user"
+          ],
+          "schema": [
+            {
+              "id": "telegram_user",
+              "displayName": "telegram_user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pantalla_actual",
+              "displayName": "pantalla_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "paso_actual",
+              "displayName": "paso_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "datos_parciales",
+              "displayName": "datos_parciales",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1872,
+        288
+      ],
+      "id": "8d2f696a-6c1a-4c34-b569-02c35a06061c",
+      "name": "Update row in sheet5",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QRyfVCDDWV0uzSVb",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=Listo, tu tutoría quedó asignada: {{ $('Procesar confirmación').first().json.materia }} con {{ $('Procesar confirmación').first().json.tutor }} el {{ $('Procesar confirmación').first().json.fecha }}, de {{ $('Procesar confirmación').first().json.hora_inicio }} a {{ $('Procesar confirmación').first().json.hora_fin }}. Tu código es {{ $('Procesar confirmación').first().json.id_tutoria }}.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2048,
+        288
+      ],
+      "id": "3475aac5-668e-40aa-879c-fdac45f0feb4",
+      "name": "Send a text message10",
+      "webhookId": "a63e989a-0a05-46b8-901f-ea966aa7c474",
+      "credentials": {
+        "telegramApi": {
+          "id": "tSPoYp4aAS45lEAN",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1126927733,
+          "mode": "list",
+          "cachedResultName": "SESSIONS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE/edit#gid=1126927733"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "datos_parciales": "{}",
+            "paso_actual": "INICIO",
+            "pantalla_actual": "MENU"
+          },
+          "matchingColumns": [
+            "telegram_user"
+          ],
+          "schema": [
+            {
+              "id": "telegram_user",
+              "displayName": "telegram_user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pantalla_actual",
+              "displayName": "pantalla_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "paso_actual",
+              "displayName": "paso_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "datos_parciales",
+              "displayName": "datos_parciales",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1520,
+        560
+      ],
+      "id": "5d463069-02c1-488b-9647-6978b6fafcbc",
+      "name": "Update row in sheet6",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QRyfVCDDWV0uzSVb",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=Cancelé la solicitud. Responde 1 para empezar de nuevo.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1712,
+        560
+      ],
+      "id": "be30a765-e67a-4c0f-8e23-a1511c9649d5",
+      "name": "Send a text message11",
+      "webhookId": "a63e989a-0a05-46b8-901f-ea966aa7c474",
+      "credentials": {
+        "telegramApi": {
+          "id": "tSPoYp4aAS45lEAN",
+          "name": "Telegram account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -1215,6 +1810,13 @@
         [
           {
             "node": "Validar fecha",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Procesar confirmación",
             "type": "main",
             "index": 0
           }
@@ -1398,6 +2000,91 @@
           }
         ]
       ]
+    },
+    "Procesar confirmación": {
+      "main": [
+        [
+          {
+            "node": "Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "Send a text message9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet4": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet5": {
+      "main": [
+        [
+          {
+            "node": "Send a text message10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message9": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet6": {
+      "main": [
+        [
+          {
+            "node": "Send a text message11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -1405,7 +2092,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "90621103-eb3a-47e1-a3cb-6843fd4892cc",
+  "versionId": "4a5a5e25-321f-44b0-9aec-f3d7eff87d9a",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "3afe8072e607d4390a3331ff6a4f4f3864f416eee56e25f8a990880264afc686"
