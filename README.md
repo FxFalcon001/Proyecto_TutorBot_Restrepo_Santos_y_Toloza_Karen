@@ -149,6 +149,28 @@ Implementado: solicitud de tutoría de punta a punta, consulta y cancelación, c
 
 Pendiente: notificación al tutor (la hoja TUTORES aún no guarda su usuario de Telegram), recordatorios automáticos de las citas y reporte automático para la coordinación. [REVISAR: ajustar según lo que quede terminado]
 
+## Update: Examen 1 – Reporte de Tutorías por Materia
+
+**Objetivo:** que la coordinación académica vea cuántas tutorías de la semana hay por materia, sin revisar registros uno por uno.
+
+**Cómo funciona (se agregaron 6 nodos al flujo principal, sin modificar el wizard existente):**
+1. `¿Es comando de coordinación?` (If): justo después del Telegram Trigger. Si el mensaje es `/coordinacion` o `/reporte` sigue por la rama nueva; si no, continúa por el flujo de siempre.
+2. `¿Es coordinador?` (If): compara el chat id de Telegram con el del coordinador. Si no coincide, el nodo `No autorizado` responde "Acceso restringido".
+3. `Get TUTORIAS` (Google Sheets): lee la hoja TUTORIAS (Always Output Data y Execute Once).
+4. `Reporte por materia` (Code): calcula el lunes y el domingo de la semana actual en hora de Colombia, filtra las tutorías de esa semana, excluye las Canceladas, agrupa por materia con un contador (normalizando tildes y mayúsculas) y arma el mensaje con el formato pedido. Si el comando es `/coordinacion`, devuelve el menú.
+5. `Enviar reporte` (Telegram): envía el resultado al coordinador.
+
+**Decisiones:**
+- Se cuentan las tutorías en estado Asignada, Confirmada o Finalizada; las Canceladas no se consideran realizadas.
+- Se usan las materias reales del bot (Matemáticas, Física, Programación, Bases de Datos, Inglés) con un emoji por materia; Química no existe en este sistema.
+- El coordinador se identifica por su chat id, definido en el nodo If.
+
+**Pruebas:** se agregaron registros de prueba en TUTORIAS, incluyendo uno cancelado y uno de otra semana, para verificar el filtro. Capturas en `docs/capturas/examen1_*.png`.
+
+**Limitaciones:** el id del coordinador está fijo en el flujo (mejora: guardarlo en una hoja de configuración); el comando `/coordinacion` también lee la hoja aunque no la necesite.
+
+**Uso de IA:** se usó Claude como guía paso a paso para diseñar la rama, escribir el código del nodo Code y depurar errores (credencial de Google, conexiones de los If). La integración, las pruebas y la corrección se hicieron en mi propio n8n.
+
 ## Integrantes
 
 - Sergio Restrepo Santos
