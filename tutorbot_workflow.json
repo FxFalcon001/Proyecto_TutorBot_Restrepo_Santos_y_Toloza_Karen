@@ -11,7 +11,7 @@
       "type": "n8n-nodes-base.telegramTrigger",
       "typeVersion": 1.5,
       "position": [
-        0,
+        -352,
         0
       ],
       "id": "07577264-deec-4649-93c4-38fa5bd85563",
@@ -67,8 +67,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        -48,
-        -208
+        -304,
+        -496
       ],
       "id": "7f68a29c-0696-4a26-8a89-61bcec02538b",
       "name": "Get row(s) in sheet",
@@ -108,8 +108,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        224,
-        0
+        48,
+        80
       ],
       "id": "6cd2caa5-0d6e-47cb-96d3-27ad85e05e3f",
       "name": "Get row(s) in sheet1",
@@ -150,8 +150,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        448,
-        0
+        480,
+        -16
       ],
       "id": "fbbcdda2-3d26-4589-936a-2fe1d2130fe0",
       "name": "If"
@@ -1260,127 +1260,6 @@
     },
     {
       "parameters": {
-        "operation": "append",
-        "documentId": {
-          "__rl": true,
-          "value": "1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE",
-          "mode": "list",
-          "cachedResultName": "TutorBot_DB",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE/edit?usp=drivesdk"
-        },
-        "sheetName": {
-          "__rl": true,
-          "value": 1153101375,
-          "mode": "list",
-          "cachedResultName": "TUTORIAS",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE/edit#gid=1153101375"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "estado": "Asignada",
-            "id_tutoria": "={{ $('Procesar confirmación').first().json.id_tutoria }}",
-            "id_estudiante": "={{ $('Procesar confirmación').first().json.id_estudiante }}",
-            "id_tutor": "={{ $('Procesar confirmación').first().json.id_tutor }}",
-            "materia": "={{ $('Procesar confirmación').first().json.materia }}",
-            "fecha": "={{ $('Procesar confirmación').first().json.fecha }}",
-            "hora": "={{ $('Procesar confirmación').first().json.hora_inicio }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "id_tutoria",
-              "displayName": "id_tutoria",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true,
-              "removed": false
-            },
-            {
-              "id": "id_estudiante",
-              "displayName": "id_estudiante",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true,
-              "removed": false
-            },
-            {
-              "id": "id_tutor",
-              "displayName": "id_tutor",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true,
-              "removed": false
-            },
-            {
-              "id": "materia",
-              "displayName": "materia",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true,
-              "removed": false
-            },
-            {
-              "id": "fecha",
-              "displayName": "fecha",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true,
-              "removed": false
-            },
-            {
-              "id": "hora",
-              "displayName": "hora",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true,
-              "removed": false
-            },
-            {
-              "id": "estado",
-              "displayName": "estado",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true,
-              "removed": false
-            }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [
-        1424,
-        288
-      ],
-      "id": "af09f52c-fcd2-475b-951f-5884560c60a1",
-      "name": "Append row in sheet1",
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "QRyfVCDDWV0uzSVb",
-          "name": "Google Sheets account"
-        }
-      }
-    },
-    {
-      "parameters": {
         "operation": "update",
         "documentId": {
           "__rl": true,
@@ -1731,6 +1610,290 @@
           "name": "Telegram account"
         }
       }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "⛔ Acceso restringido: este comando es solo para la coordinación académica.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        -96
+      ],
+      "id": "295b4fdd-c93a-476c-98bf-18472bb3331a",
+      "name": "Send a text message12",
+      "webhookId": "a37c30c0-959d-493e-b216-3c9bdf13dfba",
+      "credentials": {
+        "telegramApi": {
+          "id": "tSPoYp4aAS45lEAN",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1153101375,
+          "mode": "list",
+          "cachedResultName": "TUTORIAS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE/edit#gid=1153101375"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "estado": "Asignada",
+            "id_tutoria": "={{ $('Procesar confirmación').first().json.id_tutoria }}",
+            "id_estudiante": "={{ $('Procesar confirmación').first().json.id_estudiante }}",
+            "id_tutor": "={{ $('Procesar confirmación').first().json.id_tutor }}",
+            "materia": "={{ $('Procesar confirmación').first().json.materia }}",
+            "fecha": "={{ $('Procesar confirmación').first().json.fecha }}",
+            "hora": "={{ $('Procesar confirmación').first().json.hora_inicio }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "id_tutoria",
+              "displayName": "id_tutoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "id_estudiante",
+              "displayName": "id_estudiante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "id_tutor",
+              "displayName": "id_tutor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "materia",
+              "displayName": "materia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hora",
+              "displayName": "hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1424,
+        288
+      ],
+      "id": "af09f52c-fcd2-475b-951f-5884560c60a1",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QRyfVCDDWV0uzSVb",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1153101375,
+          "mode": "list",
+          "cachedResultName": "TUTORIAS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE/edit#gid=1153101375"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        176,
+        -256
+      ],
+      "id": "91911ec2-d11d-46a3-a9e6-8bfa3f0102ff",
+      "name": "Get TUTORIAS",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QRyfVCDDWV0uzSVb",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "38f5cb5a-8af9-489d-9996-a5ee3eae6373",
+              "leftValue": "={{ /^\\/(coordinacion|coordinación|reporte)/i.test($json.message?.text || '') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -160,
+        16
+      ],
+      "id": "7e9f2c2d-6ca1-4235-8c5c-538ca8a21840",
+      "name": "¿Es comando de coordinación?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "120c243a-fce4-4720-b5a2-61fd2b5ff09b",
+              "leftValue": "={{ String($json.message.chat.id) }}",
+              "rightValue": "1368678832",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -16,
+        -112
+      ],
+      "id": "855064a1-f6c5-4af1-ae75-77f328371213",
+      "name": "¿Es coordinador?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const NODO_TUTORIAS = 'Get TUTORIAS';   // debe llamarse EXACTAMENTE igual en el lienzo\n\nconst norm = s => String(s ?? '').trim().toLowerCase()\n  .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\n\nconst msg = $('Telegram Trigger').first().json.message;\nconst chatId = msg.chat.id;\nconst texto = norm(msg.text);\n\n// 1) Menú de coordinación\nif (texto.startsWith('/coordinacion')) {\n  return [{ json: { chat_id: chatId, mensaje:\n    '🏫 Menú Coordinación\\n----------------------------\\n' +\n    '1️⃣ Reporte de tutorías por materia → escribe /reporte' } }];\n}\n\n// 2) Semana actual (lunes a domingo) en hora de Colombia\nconst hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' }); // AAAA-MM-DD\nconst d = new Date(hoy + 'T00:00:00Z');\nconst desdeLunes = (d.getUTCDay() + 6) % 7;                 // lunes=0 ... domingo=6\nconst lunes = new Date(d.getTime() - desdeLunes * 86400000);\nconst domingo = new Date(lunes.getTime() + 6 * 86400000);\nconst ini = lunes.toISOString().slice(0, 10);\nconst fin = domingo.toISOString().slice(0, 10);\n\n// 3) Leer, filtrar (semana y no canceladas)\nconst filas = $(NODO_TUTORIAS).all().map(i => i.json)\n  .filter(r => r.materia && r.fecha)\n  .filter(r => {\n    const f = String(r.fecha).trim().slice(0, 10);         // 'AAAA-MM-DD'\n    return f >= ini && f <= fin && norm(r.estado) !== 'cancelada';\n  });\n\n// 4) Agrupar por materia (clave normalizada) y contar\nconst grupos = {};\nfor (const r of filas) {\n  const k = norm(r.materia);\n  if (!grupos[k]) grupos[k] = { nombre: String(r.materia).trim(), n: 0 };\n  grupos[k].n += 1;\n}\nconst lista = Object.entries(grupos)\n  .map(([k, g]) => ({ k, ...g }))\n  .sort((a, b) => b.n - a.n || a.nombre.localeCompare(b.nombre, 'es'));\n\n// 5) Formato de salida\nconst emoji = { matematicas: '🧮', programacion: '💻', quimica: '🧪',\n  fisica: '⚛️', 'bases de datos': '🗄️', ingles: '🔤' };\nconst total = lista.reduce((s, g) => s + g.n, 0);\nconst lineas = lista.length\n  ? lista.map(g => `${emoji[g.k] || '📘'} ${g.nombre}: ${g.n}`)\n  : ['Sin tutorías registradas esta semana'];\n\nconst mensaje = ['📚 Resumen de Tutorías por Materia',\n  '----------------------------', ...lineas, '', `📈 TOTAL SEMANA: ${total}`].join('\\n');\n\nreturn [{ json: { chat_id: chatId, mensaje, semana: `${ini} a ${fin}`, total } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        -256
+      ],
+      "id": "97f1efe4-a41a-43d7-8c24-6051b787c78a",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.mensaje }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        -256
+      ],
+      "id": "5d1a31dd-42a1-4a62-9732-0c8a3fc45827",
+      "name": "Send a text message13",
+      "webhookId": "1bdac339-940c-4e67-a64a-6b95ccf15d30",
+      "credentials": {
+        "telegramApi": {
+          "id": "tSPoYp4aAS45lEAN",
+          "name": "Telegram account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -1739,7 +1902,7 @@
       "main": [
         [
           {
-            "node": "Get row(s) in sheet1",
+            "node": "¿Es comando de coordinación?",
             "type": "main",
             "index": 0
           }
@@ -2031,17 +2194,6 @@
         ]
       ]
     },
-    "Append row in sheet1": {
-      "main": [
-        [
-          {
-            "node": "Update row in sheet4",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Update row in sheet4": {
       "main": [
         [
@@ -2085,6 +2237,75 @@
           }
         ]
       ]
+    },
+    "Append row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es comando de coordinación?": {
+      "main": [
+        [
+          {
+            "node": "¿Es coordinador?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es coordinador?": {
+      "main": [
+        [
+          {
+            "node": "Get TUTORIAS",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message12",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get TUTORIAS": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message13",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -2092,7 +2313,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "4a5a5e25-321f-44b0-9aec-f3d7eff87d9a",
+  "versionId": "fdec4e7a-6a71-4ecc-8463-1d731059a827",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "3afe8072e607d4390a3331ff6a4f4f3864f416eee56e25f8a990880264afc686"
