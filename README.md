@@ -23,7 +23,7 @@ n8n no recuerda nada entre mensajes: cada mensaje dispara una ejecución nueva. 
 | TUTORIAS | id_tutoria, id_estudiante, id_tutor, materia, fecha, hora, estado | Registro de cada tutoría |
 | SESSIONS | telegram_user, pantalla_actual, paso_actual, datos_parciales | Estado de la conversación de cada usuario |
 
-Acceso al Google Sheets: [REVISAR: pegar aquí el enlace y confirmar que el profesor tiene acceso]
+Acceso al Google Sheets: https://docs.google.com/spreadsheets/d/1UhN2FapCztSSnYwyBo5mtBDibW6pT04E1M9wqKkpIRE/edit?usp=sharing
 
 ## Flujos implementados
 
@@ -107,11 +107,13 @@ Notas: la URL gratuita del túnel cambia cada vez que se reinicia, y entonces ha
     └── capturas/
 ```
 
-[REVISAR: comparar con las carpetas y archivos reales tras hacer git pull]
+
 
 ## Capturas del flujo
 
-[REVISAR: agregar las imágenes en docs/capturas/ y enlazarlas aquí]
+<img width="588" height="444" alt="examen1_nodos png" src="https://github.com/user-attachments/assets/66a01bb9-a389-449a-9722-57d60e758cb3" />
+
+
 
 - Conversación completa en Telegram: menú, materia, fecha, propuesta de tutor y confirmación con código.
 - Flujo de Solicitar Tutoría en el lienzo de n8n.
@@ -141,13 +143,12 @@ Se usó Claude (Anthropic) como asistente de aprendizaje y revisión:
 
 Los flujos fueron construidos, conectados y probados por los integrantes en su propio n8n.
 
-[REVISAR: Karen, ajusta o agrega aquí cómo usaste IA en tus flujos. Esta sección debe describir lo que realmente pasó.]
 
 ## Estado y pendientes
 
 Implementado: solicitud de tutoría de punta a punta, consulta y cancelación, control de estados, validación de disponibilidad y trazabilidad en Google Sheets.
 
-Pendiente: notificación al tutor (la hoja TUTORES aún no guarda su usuario de Telegram), recordatorios automáticos de las citas y reporte automático para la coordinación. [REVISAR: ajustar según lo que quede terminado]
+Pendiente: notificación al tutor (la hoja TUTORES aún no guarda su usuario de Telegram), recordatorios automáticos de las citas y reporte automático para la coordinación. 
 
 ## Update: Examen 1 – Reporte de Tutorías por Materia
 
